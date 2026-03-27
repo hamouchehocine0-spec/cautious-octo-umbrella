@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Ajustement Voussoir 20</title>
+<meta name="application-name" content="Ajustement Voussoir 20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="AV20">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" id="manifestLink">
+<script>
+(function(){
+  const manifest={
+    "name":"Ajustement Voussoir 20","short_name":"AV20",
+    "start_url":".","display":"standalone",
+    "background_color":"#0A0A0A","theme_color":"#000000",
+    "icons":[{"src":"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231E88E5'/><text y='.9em' font-size='80'>📐</text></svg>","sizes":"any","type":"image/svg+xml"}]
+  };
+  const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  document.getElementById('manifestLink').href=URL.createObjectURL(blob);
+})();
+</script>
+<style>
+:root {
+  --blue:#1E88E5; --blue-dark:#0D47A1; --blue-light:#42A5F5;
+  --accent:#00E676; --bg:#0A0A0A; --surface:#111827;
+  --border:#1E3A5F; --card:#0A1628;
+  --mono:'Courier New',monospace; --ui:'Segoe UI',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:var(--ui);color:#fff;min-height:100vh;padding-bottom:130px;}
+
+/* Header */
+.header{background:#000;padding:8px 14px;display:flex;flex-direction:column;align-items:center;
+  box-shadow:0 3px 12px rgba(0,0,0,.6);position:sticky;top:0;z-index:100;}
+.header-title{font-size:1.1rem;font-weight:700;letter-spacing:.04em;}
+.header-sub{font-size:.68rem;font-weight:600;margin-top:1px;color:var(--blue);letter-spacing:.05em;}
+
+/* Card */
+.card{background:#0D1B2A;border-radius:10px;box-shadow:0 2px 10px rgba(0,230,118,.08);margin:14px 12px;overflow:hidden;}
+.card-header{background:var(--blue);color:#fff;font-size:.95rem;font-weight:700;letter-spacing:.06em;
+  padding:8px 14px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;}
+.card-body{padding:14px;}
+
+/* Identification cards */
+.id-card{display:flex;flex-direction:column;align-items:center;background:var(--card);
+  border:1.5px solid var(--border);border-radius:8px;padding:6px 8px;}
+.id-card-label{font-size:.65rem;font-weight:700;color:var(--accent);letter-spacing:.08em;margin-bottom:4px;}
+.id-card select,.id-card input{background:var(--card);border:none;border-bottom:1px solid var(--blue);
+  color:#fff;font-family:var(--mono);font-size:1rem;font-weight:700;text-align:center;
+  width:100%;outline:none;-webkit-appearance:none;}
+.id-card input{font-size:.82rem;}
+
+/* Theo blocks */
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.theo-block{background:var(--card);border:1.5px solid var(--blue);border-radius:8px;padding:8px 10px;
+  box-shadow:0 2px 10px rgba(30,136,229,.18);}
+.theo-block label{display:block;font-size:.72rem;font-weight:600;color:#fff;letter-spacing:.05em;
+  margin-bottom:3px;text-transform:uppercase;}
+.theo-block input{width:100%;border:1.5px solid var(--border);border-radius:6px;padding:9px 10px;
+  font-family:var(--mono);font-size:.88rem;background:var(--card);color:#fff;text-align:center;outline:none;}
+.theo-block input:focus{border-color:var(--blue-light);}
+
+/* Level items */
+.levels-grid{display:flex;flex-direction:column;gap:7px;}
+.level-item{display:flex;align-items:center;background:var(--card);border:1.5px solid var(--blue);
+  border-radius:8px;padding:8px 10px;gap:6px;box-shadow:0 2px 10px rgba(30,136,229,.18);}
+.level-name{font-size:.75rem;color:var(--accent);font-weight:700;letter-spacing:.03em;
+  font-family:var(--mono);white-space:nowrap;min-width:22px;}
+.level-input{font-size:.85rem;font-family:var(--mono);color:#fff;font-weight:700;text-align:center;
+  background:#0A0A0A;border:1.5px solid var(--border);border-radius:5px;padding:4px;
+  width:100%;max-width:110px;letter-spacing:.06em;}
+.level-input:focus{outline:none;border-color:#fff;}
+.level-diff{font-size:.78rem;font-family:var(--mono);font-weight:700;text-align:center;
+  background:var(--surface);border:1.5px solid var(--border);border-radius:5px;padding:4px 6px;
+  min-width:64px;color:#fff;white-space:nowrap;flex-shrink:0;}
+.level-diff.ok {background:#0A2A1A;border-color:#00C853;color:var(--accent);}
+.level-diff.neg{background:#1A0A0A;border-color:#EF5350;color:#FF5252;}
+.level-diff.zero{background:var(--surface);border-color:var(--border);color:#888;}
+.level-arrow{font-size:1.1rem;font-weight:900;flex-shrink:0;width:22px;text-align:center;border-radius:4px;padding:2px;}
+.arr-ok {color:var(--accent);background:#0A2A1A;}
+.arr-red{color:#FF5252;background:#1A0A0A;}
+.arr-none{color:#666;background:var(--surface);}
+.calc-val{font-size:.85rem;font-family:var(--mono);color:var(--accent);font-weight:700;text-align:center;
+  background:#0A2A1A;border:1.5px solid #00C853;border-radius:5px;padding:4px;width:100%;letter-spacing:.06em;}
+.cell-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;}
+.elv-input-wrap{flex:2;min-width:0;}
+.elv-diff-wrap{flex:2.5;min-width:0;}
+.elv-result-wrap{flex:1.5;min-width:0;}
+
+/* Composite name */
+.composite-name{margin-top:6px;font-family:var(--mono);font-size:.72rem;font-weight:700;
+  color:#FFD600;background:#1A1400;border:1px solid #FFD600;border-radius:5px;
+  padding:5px 8px;letter-spacing:.04em;word-break:break-all;text-align:center;}
+
+/* Section title */
+.section-title{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:#fff;
+  background:#1E3A5F;border-left:3px solid var(--blue-light);border-right:3px solid var(--blue-light);
+  padding:4px 10px;border-radius:3px;margin-bottom:10px;text-transform:uppercase;text-align:center;}
+.sep{height:1px;background:linear-gradient(90deg,transparent,#B0BEC5,transparent);margin:10px 0;}
+
+/* Buttons */
+.btn-row{display:grid;gap:12px;margin:14px 12px 0;}
+.btn{padding:13px;border:none;border-radius:8px;font-family:var(--ui);font-size:1rem;font-weight:700;
+  letter-spacing:.08em;cursor:pointer;transition:transform .12s;display:flex;align-items:center;
+  justify-content:center;gap:6px;}
+.btn:active{transform:scale(.97);}
+.btn-save{background:linear-gradient(135deg,#FFD600,#FFA000);color:#1A237E;box-shadow:0 4px 14px rgba(255,160,0,.35);}
+.btn-get {background:linear-gradient(135deg,#2E7D32,#388E3C);color:#fff;box-shadow:0 4px 14px rgba(46,125,50,.35);}
+
+/* AI status */
+
+/* Modals */
+.modal{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.85);
+  align-items:center;justify-content:center;}
+.modal.active{display:flex;}
+.modal-box{background:#0D1B2A;border:1.5px solid var(--blue);border-radius:12px;
+  width:94vw;max-width:480px;max-height:85vh;overflow-y:auto;padding:16px;
+  box-shadow:0 8px 32px rgba(0,230,118,.15);}
+.modal-title{font-size:1.1rem;font-weight:700;color:var(--accent);letter-spacing:.06em;
+  margin-bottom:12px;text-align:center;border-bottom:1px solid var(--border);padding-bottom:8px;}
+.btn-ok{background:linear-gradient(135deg,#2E7D32,#388E3C);color:#fff;padding:12px;border:none;
+  border-radius:8px;font-family:var(--ui);font-size:1rem;font-weight:700;cursor:pointer;}
+.btn-no{background:#1A0A0A;color:#FF5252;border:1.5px solid #FF5252;padding:12px;
+  border-radius:8px;font-family:var(--ui);font-size:1rem;font-weight:700;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div style="display:flex;width:100%;align-items:center;justify-content:space-between;">
+    <div style="flex:1;text-align:center;">
+      <div class="header-title">Ajustement Voussoir 20</div>
+      <div class="header-sub">DEVELOPED BY ATIK HAMOUCHE</div>
+    </div>
+
+  </div>
+</div>
+
+
+
+
+<!-- Get Data Modal -->
+<div class="modal" id="getDataModal">
+  <div class="modal-box">
+    <div class="modal-title">📂 ENREGISTREMENTS SAUVEGARDÉS</div>
+    <div id="recordsList" style="max-height:55vh;overflow-y:auto;margin-bottom:12px;"></div>
+    <button class="btn-no" onclick="document.getElementById('getDataModal').classList.remove('active')"
+      style="width:100%">✖ FERMER</button>
+  </div>
+</div>
+
+<!-- SECTION 1: Identification -->
+<div class="card">
+  <div class="card-header">📋 Identification</div>
+  <div class="card-body">
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <div class="id-card" style="flex:1;">
+        <span class="id-card-label">VIADUC</span>
+        <select id="viaduc" onchange="onIdentificationChange()">
+          <option value="">--</option>
+          <option>27.6</option><option>28.8</option><option>29.6</option>
+          <option>30.2</option><option>39.4</option><option>41.2</option>
+          <option>43.6</option><option>44.8</option>
+        </select>
+      </div>
+      <div class="id-card" style="flex:1;">
+        <span class="id-card-label">DATE</span>
+        <input type="text" id="dateField" readonly placeholder="--/--/----">
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <div class="id-card" style="flex:1;">
+        <span class="id-card-label">PL</span>
+        <select id="pl" onchange="onIdentificationChange()">
+          <option value="">--</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+          <option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+        </select>
+      </div>
+      <div class="id-card" style="flex:1;">
+        <span class="id-card-label">COTE</span>
+        <select id="cote" onchange="onIdentificationChange()">
+          <option value="">--</option>
+          <option>OUEST</option><option>EST</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <div class="id-card" style="flex:1;">
+        <span class="id-card-label">N° VOUSSOIR</span>
+        <select id="nvoussoir" onchange="onIdentificationChange()">
+          <option value="">--</option>
+          <option>-22</option><option>-21</option><option>-20</option><option>-19</option>
+          <option>-18</option><option>-17</option><option>-16</option><option>-15</option>
+          <option>-14</option><option>-13</option><option>-12</option><option>-11</option>
+          <option>-10</option><option>-9</option><option>-8</option><option>-7</option>
+          <option>-6</option><option>-5</option><option>-4</option><option>-3</option>
+          <option>-2</option><option>-1</option>
+          <option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option>
+          <option>9</option><option>10</option><option>11</option><option>12</option>
+          <option>13</option><option>14</option><option>15</option><option>16</option>
+          <option>17</option><option>18</option><option>19</option><option>20</option>
+          <option>21</option><option>22</option>
+        </select>
+      </div>
+      <div class="id-card" style="flex:2;justify-content:center;">
+        <span class="id-card-label">ID</span>
+        <div id="compositeName" style="font-family:var(--mono);font-size:.65rem;color:#888;text-align:center;word-break:break-all;line-height:1.5;">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: Théorique Data -->
+<div class="card">
+  <div class="card-header">📏 Mesures (THEORETICAL DATA)</div>
+  <div class="card-body">
+    <div class="section-title">THEORIQUE DISTANCE</div>
+    <div class="grid4">
+      <div class="theo-block"><label>AA'</label>
+        <input type="text" inputmode="decimal" id="AA" maxlength="10" placeholder="0.0000"
+          onblur="fmtTheo(this,4);calcDist('AA','lv_FLA','diff_AA')"
+          oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcDist('AA','lv_FLA','diff_AA')"></div>
+      <div class="theo-block"><label>CC'</label>
+        <input type="text" inputmode="decimal" id="CC" maxlength="10" placeholder="0.0000"
+          onblur="fmtTheo(this,4);calcDist('CC','lv_FRC','diff_CC')"
+          oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcDist('CC','lv_FRC','diff_CC')"></div>
+      <div class="theo-block"><label>AB'</label>
+        <input type="text" inputmode="decimal" id="AB" maxlength="10" placeholder="0.0000"
+          onblur="fmtTheo(this,4);calcDist('AB','lv_RLD','diff_AB')"
+          oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcDist('AB','lv_RLD','diff_AB')"></div>
+      <div class="theo-block"><label>CB'</label>
+        <input type="text" inputmode="decimal" id="CB" maxlength="10" placeholder="0.0000"
+          onblur="fmtTheo(this,4);calcDist('CB','lv_RRF','diff_CB')"
+          oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcDist('CB','lv_RRF','diff_CB')"></div>
+    </div>
+    <div class="section-title" style="margin-top:12px;">THEORIQUE ELEVATIONS</div>
+    <div class="grid4">
+      <div class="theo-block"><label>A (Aval)</label>
+        <input type="text" inputmode="decimal" id="Aval" maxlength="10" placeholder="0.0000"
+          onblur="fmtTheo(this,4);calcAll()"
+          oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+      <div class="theo-block"><label>C (Cval)</label>
+        <input type="text" inputmode="decimal" id="Cval" maxlength="10" placeholder="0.0000"
+          onblur="fmtTheo(this,4);calcAll()"
+          oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+      <div class="theo-block"><label>D (Dval)</label>
+        <input type="text" inputmode="decimal" id="Dval" maxlength="10" placeholder="0.0000"
+          onblur="fmtTheo(this,4);calcAll()"
+          oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+      <div class="theo-block"><label>F (Fval)</label>
+        <input type="text" inputmode="decimal" id="Fval" maxlength="10" placeholder="0.0000"
+          onblur="fmtTheo(this,4);calcAll()"
+          oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 3: Distances Mesurées -->
+<div class="card">
+  <div class="card-header">📐 INPUT RECORDED DISTANCES</div>
+  <div class="card-body">
+    <div class="levels-grid">
+      <!-- AA' -->
+      <div class="level-item">
+        <div style="display:flex;flex-direction:column;flex:1;gap:4px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:.55rem;color:var(--accent);font-family:var(--mono);">AA'</span>
+            <span style="font-size:.55rem;color:#fff;font-family:var(--mono);">ECA/AA'</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input class="level-input" id="lv_FLA" type="text" inputmode="decimal" maxlength="8" placeholder="0.000"
+              style="flex:1;" onblur="fmtDist(this)"
+              oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcDist('AA','lv_FLA','diff_AA')">
+            <div class="level-diff zero" id="diff_AA">—</div>
+          </div>
+        </div>
+      </div>
+      <!-- CC' -->
+      <div class="level-item">
+        <div style="display:flex;flex-direction:column;flex:1;gap:4px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:.55rem;color:var(--accent);font-family:var(--mono);">CC'</span>
+            <span style="font-size:.55rem;color:#fff;font-family:var(--mono);">ECA/CC'</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input class="level-input" id="lv_FRC" type="text" inputmode="decimal" maxlength="8" placeholder="0.000"
+              style="flex:1;" onblur="fmtDist(this)"
+              oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcDist('CC','lv_FRC','diff_CC')">
+            <div class="level-diff zero" id="diff_CC">—</div>
+          </div>
+        </div>
+      </div>
+      <!-- AB' -->
+      <div class="level-item">
+        <div style="display:flex;flex-direction:column;flex:1;gap:4px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:.55rem;color:var(--accent);font-family:var(--mono);">AB'</span>
+            <span style="font-size:.55rem;color:#fff;font-family:var(--mono);">ECA/AB'</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input class="level-input" id="lv_RLD" type="text" inputmode="decimal" maxlength="8" placeholder="0.000"
+              style="flex:1;" onblur="fmtDist(this)"
+              oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcDist('AB','lv_RLD','diff_AB')">
+            <div class="level-diff zero" id="diff_AB">—</div>
+          </div>
+        </div>
+      </div>
+      <!-- CB' -->
+      <div class="level-item">
+        <div style="display:flex;flex-direction:column;flex:1;gap:4px;">
+          <div style="display:flex;justify-content:space-between;">
+            <span style="font-size:.55rem;color:var(--accent);font-family:var(--mono);">CB'</span>
+            <span style="font-size:.55rem;color:#fff;font-family:var(--mono);">ECA/CB'</span>
+          </div>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input class="level-input" id="lv_RRF" type="text" inputmode="decimal" maxlength="8" placeholder="0.000"
+              style="flex:1;" onblur="fmtDist(this)"
+              oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcDist('CB','lv_RRF','diff_CB')">
+            <div class="level-diff zero" id="diff_CB">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: Élévations Mesurées -->
+<div class="card">
+  <div class="card-header">📐 INPUT RECORDED ELEVATIONS</div>
+  <div class="card-body">
+    <div class="levels-grid">
+      <!-- A' -->
+      <div class="level-item">
+        <div class="level-name">A'</div>
+        <div class="elv-input-wrap"><input class="level-input" id="elv_Ap" type="text" inputmode="decimal" maxlength="9" placeholder="0.0000" onblur="fmtElev(this)" oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+        <div class="cell-wrap elv-diff-wrap"><div class="level-diff zero" id="ediff_Ap">—</div></div>
+        <div class="cell-wrap elv-result-wrap"><div class="calc-val" id="ecalc_Ap">—</div></div>
+      </div>
+      <!-- C' -->
+      <div class="level-item">
+        <div class="level-name">C'</div>
+        <div class="elv-input-wrap"><input class="level-input" id="elv_Cp" type="text" inputmode="decimal" maxlength="9" placeholder="0.0000" onblur="fmtElev(this)" oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+        <div class="cell-wrap elv-diff-wrap"><div class="level-diff zero" id="ediff_Cp">—</div></div>
+        <div class="cell-wrap elv-result-wrap"><div class="calc-val" id="ecalc_Cp">—</div></div>
+      </div>
+      <!-- A -->
+      <div class="level-item">
+        <div class="level-name">A</div>
+        <div class="elv-input-wrap"><input class="level-input" id="elv_A" type="text" inputmode="decimal" maxlength="9" placeholder="0.0000" onblur="fmtElev(this)" oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+        <div class="cell-wrap"><div class="level-arrow arr-none" id="earr_A">—</div></div>
+        <div class="cell-wrap elv-diff-wrap"><div class="level-diff zero" id="ediff_A">—</div></div>
+        <div class="cell-wrap elv-result-wrap"><div class="calc-val" id="ecalc_A">—</div></div>
+      </div>
+      <!-- C -->
+      <div class="level-item">
+        <div class="level-name">C</div>
+        <div class="elv-input-wrap"><input class="level-input" id="elv_C" type="text" inputmode="decimal" maxlength="9" placeholder="0.0000" onblur="fmtElev(this)" oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+        <div class="cell-wrap"><div class="level-arrow arr-none" id="earr_C">—</div></div>
+        <div class="cell-wrap elv-diff-wrap"><div class="level-diff zero" id="ediff_C">—</div></div>
+        <div class="cell-wrap elv-result-wrap"><div class="calc-val" id="ecalc_C">—</div></div>
+      </div>
+      <!-- D -->
+      <div class="level-item">
+        <div class="level-name">D</div>
+        <div class="elv-input-wrap"><input class="level-input" id="elv_D" type="text" inputmode="decimal" maxlength="9" placeholder="0.0000" onblur="fmtElev(this)" oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+        <div class="cell-wrap"><div class="level-arrow arr-none" id="earr_D">—</div></div>
+        <div class="cell-wrap elv-diff-wrap"><div class="level-diff zero" id="ediff_D">—</div></div>
+        <div class="cell-wrap elv-result-wrap"><div class="calc-val" id="ecalc_D">—</div></div>
+      </div>
+      <!-- F -->
+      <div class="level-item">
+        <div class="level-name">F</div>
+        <div class="elv-input-wrap"><input class="level-input" id="elv_F" type="text" inputmode="decimal" maxlength="9" placeholder="0.0000" onblur="fmtElev(this)" oninput="this.value=this.value.replace(/[^0-9.\-]/g,'');calcAll()"></div>
+        <div class="cell-wrap"><div class="level-arrow arr-none" id="earr_F">—</div></div>
+        <div class="cell-wrap elv-diff-wrap"><div class="level-diff zero" id="ediff_F">—</div></div>
+        <div class="cell-wrap elv-result-wrap"><div class="calc-val" id="ecalc_F">—</div></div>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div>
+        <label style="display:block;font-size:.72rem;font-weight:600;color:#fff;letter-spacing:.05em;margin-bottom:3px;text-transform:uppercase;">TWIST/THEO</label>
+        <div class="calc-val" id="wetDev">—</div>
+      </div>
+      <div>
+        <label style="display:block;font-size:.72rem;font-weight:600;color:#fff;letter-spacing:.05em;margin-bottom:3px;text-transform:uppercase;">TWIST/CALCUL</label>
+        <div class="calc-val" id="mcDev">—</div>
+      </div>
+    </div>
+    <div class="composite-name" id="compositeNameBottom">—</div>
+  </div>
+</div>
+
+<!-- Buttons — fixed bottom -->
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:200;background:#000;padding:8px 12px;
+  box-shadow:0 -3px 16px rgba(0,0,0,.7);border-top:1px solid #1E3A5F;">
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+    <button class="btn btn-get"  id="btnGet"  onclick="showGetData()">📂 GET</button>
+    <button class="btn btn-save" id="btnSave" onclick="saveData()">💾 SAVE</button>
+    <button class="btn btn-txt"  id="btnTxt"  onclick="saveTXT()">📄 TXT</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+let _loadingData=false;
+
+// Storage
+const db={
+  set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},
+  get:(k)=>{try{return localStorage.getItem(k);}catch(e){return null;}},
+  del:(k)=>{try{localStorage.removeItem(k);}catch(e){}},
+  keys:()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('voussoir_')&&k!=='voussoir_gemini_key');}catch(e){return[];}}
+};
+
+// Helpers
+const $=id=>document.getElementById(id);
+const gv=id=>{
+  const e=$(id);
+  if(!e) return '';
+  // For inputs use value, for display divs use textContent
+  if(e.tagName==='INPUT'||e.tagName==='SELECT'||e.tagName==='TEXTAREA') return e.value||'';
+  return e.textContent||'';
+};
+const gf=id=>parseFloat($(id)?.value)||0;
+
+function showStatus(msg,ms=3000){
+  let el=document.getElementById('_toast');
+  if(!el){
+    el=document.createElement('div');
+    el.id='_toast';
+    el.style.cssText='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1A237E;color:#90CAF9;font-family:var(--mono);font-size:.78rem;padding:10px 18px;border-radius:10px;z-index:9999;max-width:90vw;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.5);display:none;word-break:break-all;';
+    document.body.appendChild(el);
+  }
+  el.textContent=msg;
+  el.style.display='block';
+  clearTimeout(el._t);
+  if(ms>0) el._t=setTimeout(()=>el.style.display='none',ms);
+}
+
+function fmtDist(el){const v=parseFloat(el.value);if(!isNaN(v))el.value=v.toFixed(3);}
+function fmtElev(el){const v=parseFloat(el.value);if(!isNaN(v))el.value=v.toFixed(4);}
+function fmtTheo(el,dec){const v=parseFloat(el.value);if(!isNaN(v))el.value=v.toFixed(dec);}
+
+// Select all on focus
+document.addEventListener('focusin',e=>{
+  if(e.target.tagName==='INPUT'&&e.target.type!=='file') e.target.select();
+});
+
+// Set today's date
+(()=>{
+  const n=new Date(),dd=String(n.getDate()).padStart(2,'0'),mm=String(n.getMonth()+1).padStart(2,'0');
+  $('dateField').value=`${dd}/${mm}/${n.getFullYear()}`;
+})();
+
+// Clear all values
+function clearAllValues(){
+  _loadingData=true;
+  ['viaduc','pl','cote','nvoussoir'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  ['AA','CC','AB','CB','Aval','Cval','Dval','Fval',
+   'lv_FLA','lv_FRC','lv_RLD','lv_RRF',
+   'elv_Ap','elv_Cp','elv_A','elv_C','elv_D','elv_F'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  $('compositeName').textContent='—';
+  $('compositeNameBottom').textContent='—';
+  ['diff_AA','diff_CC','diff_AB','diff_CB',
+   'ediff_Ap','ediff_Cp','ediff_A','ediff_C','ediff_D','ediff_F',
+   'ecalc_Ap','ecalc_Cp','ecalc_A','ecalc_C','ecalc_D','ecalc_F',
+   'wetDev','mcDev'].forEach(id=>{const e=$(id);if(!e)return;e.textContent='—';e.className=e.className.replace(/\b(ok|neg)\b/g,'zero');});
+  ['earr_A','earr_C','earr_D','earr_F'].forEach(id=>{const e=$(id);if(!e)return;e.textContent='—';e.className='level-arrow arr-none';});
+  _loadingData=false;
+}
+
+// Distance diff
+function calcDist(thId,mId,bId){
+  const t=parseFloat($(thId)?.value),m=parseFloat($(mId)?.value),b=$(bId);
+  if(!b)return;
+  if(isNaN(t)||isNaN(m)){b.textContent='—';b.className='level-diff zero';return;}
+  const mm=(t-m)*1000;
+  b.textContent=(mm>=0?'+':'')+mm.toFixed(1);
+  b.className='level-diff'+(Math.abs(mm)>2?' neg':' ok');
+}
+
+// Elevation écart + arrow
+function applyEcart(mm,bId,aId){
+  const b=$(bId),a=aId?$(aId):null;
+  if(!b)return;
+  b.textContent=(mm>=0?'+':'')+mm.toFixed(1);
+  const d=parseFloat(mm.toFixed(1));
+  if(d===0){b.className='level-diff ok';if(a){a.textContent='--';a.className='level-arrow arr-ok';}}
+  else if(d>0&&d<=2){b.className='level-diff ok';if(a){a.textContent='↑';a.className='level-arrow arr-ok';}}
+  else if(d>2){b.className='level-diff neg';if(a){a.textContent='↑';a.className='level-arrow arr-red';}}
+  else if(d>=-2){b.className='level-diff ok';if(a){a.textContent='↓';a.className='level-arrow arr-ok';}}
+  else{b.className='level-diff neg';if(a){a.textContent='↓';a.className='level-arrow arr-red';}}
+}
+
+// Calc all
+function calcAll(){
+  const ap=parseFloat($('elv_Ap')?.value),cp=parseFloat($('elv_Cp')?.value);
+  const mid=(!isNaN(ap)&&!isNaN(cp))?(ap+cp)/2:NaN;
+
+  if(!isNaN(ap)&&!isNaN(cp)){
+    applyEcart((ap-cp)*1000,'ediff_Ap',null); $('ecalc_Ap').textContent=mid.toFixed(4);
+    applyEcart((cp-ap)*1000,'ediff_Cp',null); $('ecalc_Cp').textContent=mid.toFixed(4);
+  } else {
+    ['ediff_Ap','ediff_Cp'].forEach(id=>{const e=$(id);if(e){e.textContent='—';e.className='level-diff zero';}});
+    ['ecalc_Ap','ecalc_Cp'].forEach(id=>{const e=$(id);if(e)e.textContent='—';});
+  }
+
+  [['A','Aval','earr_A','ediff_A','ecalc_A'],
+   ['C','Cval','earr_C','ediff_C','ecalc_C'],
+   ['D','Dval','earr_D','ediff_D','ecalc_D'],
+   ['F','Fval','earr_F','ediff_F','ecalc_F']].forEach(([nm,thId,aId,dId,cId])=>{
+    const th=parseFloat($(thId)?.value),ms=parseFloat($('elv_'+nm)?.value);
+    if(!isNaN(th)&&!isNaN(mid)&&!isNaN(ms)){
+      applyEcart((th-(mid-ms))*1000,dId,aId);
+      const res=mid-th; $(cId).textContent=(res>=0?'+':'')+res.toFixed(4);
+    } else {
+      [dId,aId,cId].forEach(id=>{const e=$(id);if(!e)return;
+        if(id===aId){e.textContent='—';e.className='level-arrow arr-none';}
+        else if(id===dId){e.textContent='—';e.className='level-diff zero';}
+        else e.textContent='—';
+      });
+    }
+  });
+
+  // TWIST
+  const Fv=gf('Fval'),Dv=gf('Dval'),Cv=gf('Cval'),Av=gf('Aval');
+  const eF=gf('elv_F'),eD=gf('elv_D'),eC=gf('elv_C'),eA=gf('elv_A');
+  $('wetDev').textContent=(Fv||Dv||Cv||Av)?(Fv-Dv-Cv+Av).toFixed(4):'—';
+  $('mcDev').textContent=(eF||eD||eC||eA)?(eF-eD-eC+eA).toFixed(4):'—';
+
+  calcCompositeName();
+}
+
+// Composite name
+function calcCompositeName(){
+  const v=gv('viaduc'),pl=gv('pl'),co=gv('cote'),nv=gv('nvoussoir');
+  if(!v&&!pl&&!co&&!nv){$('compositeName').textContent='—';$('compositeNameBottom').textContent='—';return;}
+  const nvSign=nv&&!isNaN(nv)?(parseFloat(nv)>=0?'+'+nv:nv):(nv||'');
+  const name=`V.${v}_P${pl}-${co}_N°${nvSign}`;
+  $('compositeName').textContent=name;
+  const date=gv('dateField');
+  $('compositeNameBottom').textContent=name+(date?`   —   ${date}`:'');
+}
+
+// Identification change → clear + auto-load
+function onIdentificationChange(){
+  if(_loadingData)return;
+  calcCompositeName();
+  const v=gv('viaduc'),pl=gv('pl'),co=gv('cote'),nv=gv('nvoussoir');
+
+  // Clear all measured values when identification changes
+  ['AA','CC','AB','CB','Aval','Cval','Dval','Fval',
+   'lv_FLA','lv_FRC','lv_RLD','lv_RRF',
+   'elv_Ap','elv_Cp','elv_A','elv_C','elv_D','elv_F'].forEach(id=>{const e=$(id);if(e)e.value='';});
+  ['diff_AA','diff_CC','diff_AB','diff_CB',
+   'ediff_Ap','ediff_Cp','ediff_A','ediff_C','ediff_D','ediff_F',
+   'ecalc_Ap','ecalc_Cp','ecalc_A','ecalc_C','ecalc_D','ecalc_F',
+   'wetDev','mcDev'].forEach(id=>{const e=$(id);if(!e)return;e.textContent='—';e.className=e.className.replace(/\b(ok|neg)\b/g,'zero');});
+  ['earr_A','earr_C','earr_D','earr_F'].forEach(id=>{const e=$(id);if(!e)return;e.textContent='—';e.className='level-arrow arr-none';});
+
+  if(!v||!pl||!co||!nv)return;
+  const date=gv('dateField');
+  const key=`voussoir_V${v}_P${pl}_${co}_N${nv}_${date.replace(/\//g,'-')}`;
+  let saved=db.get(key);
+  if(!saved){const match=db.keys().find(k=>k.startsWith(`voussoir_V${v}_P${pl}_${co}_N${nv}_`));if(match)saved=db.get(match);}
+  if(saved){
+    try{ fillForm(JSON.parse(saved)); showStatus('✅ Données trouvées et chargées !'); }
+    catch(e){ showStatus('❌ Données corrompues — ignorées'); }
+  }
+}
+
+// Set select — exact match only
+function setSelect(id,val){
+  const sel=$(id);if(!sel||val==null||val==='')return;
+  const v=String(val).trim().toLowerCase();
+  // 1. Exact string match
+  for(let o of sel.options){
+    if(o.value.trim().toLowerCase()===v){sel.value=o.value;return;}
+  }
+  // 2. Exact numeric match
+  const num=parseFloat(val);
+  if(!isNaN(num)){
+    for(let o of sel.options){
+      if(parseFloat(o.value)===num){sel.value=o.value;return;}
+    }
+  }
+  // No match found — leave unchanged
+}
+
+// Fill form
+function fillForm(d){
+  _loadingData=true;
+  const set=(id,val)=>{const e=$(id);if(e&&val!=null&&val!==undefined)e.value=val;};
+
+  // Reset selects first
+  ['viaduc','pl','cote','nvoussoir'].forEach(id=>{const e=$(id);if(e)e.value='';});
+
+  // Validate cote strictly before setting
+  if(d.cote){
+    const c=String(d.cote).toUpperCase().trim();
+    const validCote=(c==='OUEST'||c==='EST')?c:null;
+    if(validCote) setSelect('cote', validCote);
+  }
+  if(d.viaduc)    setSelect('viaduc',   String(d.viaduc));
+  if(d.pl)        setSelect('pl',       String(d.pl));
+  if(d.nvoussoir) setSelect('nvoussoir',String(d.nvoussoir));
+
+  set('AA',d.AA);set('CC',d.CC);set('AB',d.AB);set('CB',d.CB);
+  set('Aval',d.Aval);set('Cval',d.Cval);set('Dval',d.Dval);set('Fval',d.Fval);
+  ['lv_FLA','lv_FRC','lv_RLD','lv_RRF','elv_Ap','elv_Cp','elv_A','elv_C','elv_D','elv_F'].forEach(id=>set(id,d[id]));
+  calcDist('AA','lv_FLA','diff_AA');calcDist('CC','lv_FRC','diff_CC');
+  calcDist('AB','lv_RLD','diff_AB');calcDist('CB','lv_RRF','diff_CB');
+  calcAll();
+  _loadingData=false;
+}
+
+// Collect data
+function collectData(){
+  return{
+    viaduc:gv('viaduc'),pl:gv('pl'),cote:gv('cote'),nvoussoir:gv('nvoussoir'),date:gv('dateField'),
+    AA:gv('AA'),CC:gv('CC'),AB:gv('AB'),CB:gv('CB'),
+    Aval:gv('Aval'),Cval:gv('Cval'),Dval:gv('Dval'),Fval:gv('Fval'),
+    lv_FLA:gv('lv_FLA'),lv_FRC:gv('lv_FRC'),lv_RLD:gv('lv_RLD'),lv_RRF:gv('lv_RRF'),
+    elv_Ap:gv('elv_Ap'),elv_Cp:gv('elv_Cp'),
+    elv_A:gv('elv_A'),elv_C:gv('elv_C'),elv_D:gv('elv_D'),elv_F:gv('elv_F'),
+    wetDev:gv('wetDev'),mcDev:gv('mcDev'),
+    compositeName:gv('compositeName'),savedAt:new Date().toISOString()
+  };
+}
+
+// Save
+function saveData(){
+  // Check Identification
+  const idFields=[
+    {id:'viaduc',    label:'VIADUC'},
+    {id:'pl',        label:'PL'},
+    {id:'cote',      label:'COTE'},
+    {id:'nvoussoir', label:'N° VOUSSOIR'},
+  ];
+  for(const f of idFields){
+    const el=$(f.id);
+    if(!el||!(el.value||'').trim()){
+      showStatus('⚠️ Compléter : '+f.label); return;
+    }
+  }
+  // Validate COTE
+  const cote=($('cote')?.value||'').trim().toUpperCase();
+  if(cote!=='OUEST'&&cote!=='EST'){
+    showStatus('⚠️ COTE invalide — choisir OUEST ou EST'); return;
+  }
+  // Check Théorique distances + elevations
+  const theoFields=[
+    {id:'AA',label:"AA'"},{id:'CC',label:"CC'"},
+    {id:'AB',label:"AB'"},{id:'CB',label:"CB'"},
+    {id:'Aval',label:'A théo'},{id:'Cval',label:'C théo'},
+    {id:'Dval',label:'D théo'},{id:'Fval',label:'F théo'},
+  ];
+  for(const f of theoFields){
+    const el=$(f.id);
+    const v=(el?.value||'').toString().trim();
+    if(!v||isNaN(parseFloat(v))){
+      showStatus('⚠️ Compléter : '+f.label); return;
+    }
+  }
+  const d=collectData();
+  const key=`voussoir_V${d.viaduc}_P${d.pl}_${d.cote}_N${d.nvoussoir}_${d.date.replace(/\//g,'-')}`;
+  db.set(key,JSON.stringify(d));
+  showStatus('✅ Sauvegardé : '+key);
+}
+
+// Get data modal
+function showGetData(){
+  const list=$('recordsList');list.innerHTML='';
+  const keys=db.keys().sort().reverse();
+  if(keys.length===0){
+    list.innerHTML='<p style="color:#888;text-align:center;padding:20px;">Aucun enregistrement</p>';
+  } else {
+    keys.forEach(key=>{
+      let d;
+      try{ d=JSON.parse(db.get(key)); } catch(e){ db.del(key); return; }
+      if(!d) return;
+      const nv=d.nvoussoir,nvS=nv&&!isNaN(nv)?(parseFloat(nv)>=0?'+'+nv:nv):(nv||'');
+      const item=document.createElement('div');
+      item.style.cssText='background:#111827;border:1px solid #1E88E5;border-radius:7px;padding:10px 12px;margin-bottom:8px;';
+
+      const info=document.createElement('div');
+      info.innerHTML=`
+        <div style="color:#00E676;font-family:var(--mono);font-size:.78rem;font-weight:700;">V.${d.viaduc}_P${d.pl}-${d.cote}_N°${nvS}</div>
+        <div style="color:#888;font-family:var(--mono);font-size:.62rem;margin-top:3px;">${d.date}</div>`;
+
+      const btns=document.createElement('div');
+      btns.style.cssText='display:flex;gap:8px;margin-top:8px;';
+
+      const btnLoad=document.createElement('button');
+      btnLoad.textContent='📥 CHARGER';
+      btnLoad.style.cssText='flex:1;background:#0D47A1;color:#fff;border:none;border-radius:5px;padding:6px;font-size:.75rem;cursor:pointer;';
+      btnLoad.addEventListener('click',()=>loadRecord(key));
+
+      const btnDel=document.createElement('button');
+      btnDel.textContent='🗑 SUPPR.';
+      btnDel.style.cssText='flex:1;background:#1A0A0A;color:#FF5252;border:1px solid #FF5252;border-radius:5px;padding:6px;font-size:.75rem;cursor:pointer;';
+      btnDel.addEventListener('click',()=>{
+        // confirm() peut être bloqué dans WebView — confirmation inline
+        if(btnDel.dataset.confirm==='1'){
+          deleteRecord(key);
+        } else {
+          btnDel.dataset.confirm='1';
+          btnDel.textContent='⚠️ CONFIRMER ?';
+          btnDel.style.background='#B71C1C';
+          setTimeout(()=>{
+            btnDel.dataset.confirm='';
+            btnDel.textContent='🗑 SUPPR.';
+            btnDel.style.background='#1A0A0A';
+          },3000);
+        }
+      });
+
+      btns.appendChild(btnLoad);
+      btns.appendChild(btnDel);
+      item.appendChild(info);
+      item.appendChild(btns);
+      list.appendChild(item);
+    });
+  }
+  $('getDataModal').classList.add('active');
+}
+function loadRecord(key){
+  const raw=db.get(key); if(!raw) return;
+  let d; try{ d=JSON.parse(raw); } catch(e){ showStatus('❌ Données corrompues'); db.del(key); return; }
+  fillForm(d);
+  $('getDataModal').classList.remove('active');
+  showStatus('✅ Données chargées !');
+}
+function deleteRecord(key){
+  try{
+    localStorage.removeItem(key);
+    showStatus('🗑 Supprimé.');
+  }catch(e){
+    showStatus('❌ Erreur suppression: '+e.message);
+  }
+  showGetData();
+}
+window.loadRecord=loadRecord;
+window.deleteRecord=deleteRecord;
+
+
+// Export TXT
+function saveTXT(){
+  const d=collectData();
+  const g=id=>{const e=$(id);return e?(e.textContent||'—'):'—';};
+  const nv=d.nvoussoir,nvSign=nv&&!isNaN(nv)?(parseFloat(nv)>=0?'+'+nv:nv):(nv||'');
+  const cb=gv('compositeNameBottom')||d.compositeName;
+  const fname=(cb&&cb!=='—')?cb.replace(/[\\/:*?"<>|]/g,'_')+'.txt':`voussoir_${d.date.replace(/\//g,'-')}.txt`;
+  const S='─'.repeat(40),S2='═'.repeat(40);
+  const txt=[S2,'  FICHE CONTROLE VOUSSOIR','  DEVELOPED BY ATIK HAMOUCHE',S2,'',
+    '[ IDENTIFICATION ]',
+    `  VIADUC      : ${d.viaduc}`,`  PL          : ${d.pl}`,`  COTE        : ${d.cote}`,
+    `  N° VOUSSOIR : ${nvSign}`,`  DATE        : ${d.date}`,`  ID          : ${cb}`,'',S,
+    '[ THEORIQUE DISTANCES ]',`  AA' : ${d.AA}`,`  CC' : ${d.CC}`,`  AB' : ${d.AB}`,`  CB' : ${d.CB}`,'',
+    '[ THEORIQUE ELEVATIONS ]',`  A : ${d.Aval}`,`  C : ${d.Cval}`,`  D : ${d.Dval}`,`  F : ${d.Fval}`,'',S,
+    '[ DISTANCES MESURÉES ]',
+    `  AA' lecture : ${d.lv_FLA}   ÉCART : ${g('diff_AA')}`,
+    `  CC' lecture : ${d.lv_FRC}   ÉCART : ${g('diff_CC')}`,
+    `  AB' lecture : ${d.lv_RLD}   ÉCART : ${g('diff_AB')}`,
+    `  CB' lecture : ${d.lv_RRF}   ÉCART : ${g('diff_CB')}`,'',
+    '[ ÉLÉVATIONS MESURÉES ]',
+    `  A' lecture : ${d.elv_Ap}   ÉCART : ${g('ediff_Ap')}   L.THEO : ${g('ecalc_Ap')}`,
+    `  C' lecture : ${d.elv_Cp}   ÉCART : ${g('ediff_Cp')}   L.THEO : ${g('ecalc_Cp')}`,
+    `  A  lecture : ${d.elv_A}    ÉCART : ${g('ediff_A')}    L.THEO : ${g('ecalc_A')}`,
+    `  C  lecture : ${d.elv_C}    ÉCART : ${g('ediff_C')}    L.THEO : ${g('ecalc_C')}`,
+    `  D  lecture : ${d.elv_D}    ÉCART : ${g('ediff_D')}    L.THEO : ${g('ecalc_D')}`,
+    `  F  lecture : ${d.elv_F}    ÉCART : ${g('ediff_F')}    L.THEO : ${g('ecalc_F')}`,'',S,
+    '[ TWIST ]',`  TWIST/THÉORIQUE : ${d.wetDev}`,`  TWIST/CALCULÉ   : ${d.mcDev}`,'',S2,
+    `  Enregistré le : ${new Date().toLocaleString('fr-DZ')}`,S2
+  ].join('\n');
+
+  showTxtModal(txt, fname);
+}
+
+async function saveToFolder(filename, text){
+  // Try File System Access API (Chrome/Edge - saves to chosen folder)
+  if(window.showSaveFilePicker){
+    try{
+      // Try to get stored folder handle
+      let dirHandle=null;
+      try{
+        const stored=await caches.open('voussoir-dir');
+        const resp=await stored.match('dirHandle');
+        if(resp) dirHandle=await resp.json();
+      }catch(e){}
+      
+      const opts={
+        suggestedName: filename,
+        types:[{description:'Text Files',accept:{'text/plain':['.txt']}}],
+        startIn: 'downloads'
+      };
+      const fh=await window.showSaveFilePicker(opts);
+      const w=await fh.createWritable();
+      await w.write(text);
+      await w.close();
+      return true;
+    }catch(e){
+      if(e.name==='AbortError') return false;
+    }
+  }
+  // Fallback: normal download with subfolder hint in filename
+  const a=document.createElement('a');
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+  a.href=URL.createObjectURL(blob);
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  return true;
+}
+
+function showTxtModal(txt, fname){
+  const old=$('txtModal');if(old)old.remove();
+  const modal=document.createElement('div');
+  modal.id='txtModal';
+  modal.style.cssText='position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.92);display:flex;flex-direction:column;padding:12px;gap:10px;';
+  modal.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="color:#00E676;font-family:var(--mono);font-size:.72rem;font-weight:700;word-break:break-all;flex:1;margin-right:8px;">${fname}</span>
+      <button onclick="document.getElementById('txtModal').remove();"
+        style="background:#1A0A0A;border:1px solid #EF5350;color:#FF5252;border-radius:6px;padding:5px 12px;font-size:.8rem;cursor:pointer;flex-shrink:0;">✕</button>
+    </div>
+    <div style="background:#0A2A1A;border:1px solid #00C853;border-radius:6px;padding:6px 10px;font-size:.68rem;color:#00E676;font-family:var(--mono);">
+      📁 Sauvegarde dans: <strong>Téléchargements/ajustement voussoir/</strong>
+    </div>
+    <textarea id="txtContent" readonly
+      style="flex:1;background:#0A0A0A;color:#00E676;font-family:var(--mono);font-size:.7rem;
+      border:1.5px solid #1E3A5F;border-radius:8px;padding:10px;resize:none;line-height:1.6;
+      white-space:pre;overflow:auto;">${txt}</textarea>
+    <div style="display:flex;gap:8px;flex-shrink:0;">
+      <button id="saveTxtBtn"
+        style="flex:1;background:linear-gradient(135deg,#1B5E20,#2E7D32);color:#fff;border:none;
+        border-radius:8px;padding:12px;font-size:.85rem;font-weight:700;cursor:pointer;">💾 SAVE TXT</button>
+      <button onclick="document.getElementById('txtModal').remove();savePDF();"
+        style="flex:1;background:linear-gradient(135deg,#B71C1C,#C62828);color:#fff;border:none;
+        border-radius:8px;padding:12px;font-size:.85rem;font-weight:700;cursor:pointer;">🖨️ PDF</button>
+    </div>`;
+  document.body.appendChild(modal);
+  document.getElementById('saveTxtBtn').onclick=async function(){
+    this.textContent='⏳...';
+    const ok=await saveToFolder('ajustement voussoir/'+fname, txt);
+    if(ok){this.textContent='✅ SAVED!';setTimeout(()=>this.textContent='💾 SAVE TXT',2500);}
+    else{this.textContent='💾 SAVE TXT';}
+  };
+}
+
+// PDF — opens directly as fullscreen overlay
+function savePDF(){
+  const d=collectData();
+  const g=id=>{const e=$(id);return e?(e.textContent||'—'):'—';};
+  const nv=d.nvoussoir,nvSign=nv&&!isNaN(nv)?(parseFloat(nv)>=0?'+'+nv:nv):(nv||'');
+  const cb=gv('compositeNameBottom')||'—';
+  const fname=(cb&&cb!=='—')?cb.replace(/[\\/:*?"<>|]/g,'_')+'.pdf':`voussoir_${d.date.replace(/\//g,'-')}.pdf`;
+
+  const sec=(t,c=2)=>`<tr><td colspan="${c}" style="background:#e0e0e0;color:#000;font-weight:bold;padding:4px 8px;font-size:11px;letter-spacing:1px;text-align:center;border:1px solid #000;">${t}</td></tr>`;
+  const row=(l,v)=>`<tr><td style="color:#000;font-weight:bold;padding:3px 6px;width:45%;border:1px solid #000;">${l}</td><td style="color:#000;font-family:monospace;padding:3px 6px;border:1px solid #000;">${v}</td></tr>`;
+
+  const dRow=(n,m,t,e)=>{
+    const en=parseFloat(e),bg=isNaN(en)?'transparent':(Math.abs(en)>2?'#ddd':'transparent');
+    return`<tr>
+      <td style="color:#000;font-weight:bold;padding:3px 4px;width:10%;text-align:center;border:1px solid #000;">${n}</td>
+      <td style="padding:3px 4px;width:30%;border:1px solid #000;"><span style="color:#555;font-size:8px;">DIST.MESURÉE</span><br><span style="color:#000;font-family:monospace;">${m}</span></td>
+      <td style="padding:3px 4px;width:30%;border:1px solid #000;"><span style="color:#555;font-size:8px;">DIST.THÉORIQUE</span><br><span style="color:#000;font-family:monospace;">${t}</span></td>
+      <td style="padding:3px 4px;width:30%;background:${bg};border:1px solid #000;"><span style="color:#555;font-size:8px;">ÉCART (mm)</span><br><span style="color:#000;font-family:monospace;font-weight:bold;">${e}</span></td>
+    </tr>`;
+  };
+
+  const eRow=(n,lc,th,ec,lt)=>{
+    const en=parseFloat(ec),bg=isNaN(en)?'transparent':(Math.abs(en)>2?'#ddd':'transparent');
+    let ar='—';
+    if(!isNaN(en)){if(en===0){ar='—';}else if(en>0){ar='↑';}else{ar='↓';}}
+    return`<tr>
+      <td style="color:#000;font-weight:bold;padding:3px 4px;width:8%;text-align:center;border:1px solid #000;">${n}</td>
+      <td style="padding:3px 4px;width:22%;border:1px solid #000;"><span style="color:#555;font-size:8px;">LECTURE</span><br><span style="color:#000;font-family:monospace;">${lc}</span></td>
+      <td style="padding:3px 4px;width:22%;border:1px solid #000;"><span style="color:#555;font-size:8px;">CÔTE THÉO.</span><br><span style="color:#000;font-family:monospace;">${th}</span></td>
+      <td style="padding:3px 4px;width:10%;text-align:center;border:1px solid #000;"><span style="color:#555;font-size:8px;">DIR</span><br><span style="color:#000;font-size:14px;font-weight:bold;">${ar}</span></td>
+      <td style="padding:3px 4px;width:18%;background:${bg};border:1px solid #000;"><span style="color:#555;font-size:8px;">ÉCART (mm)</span><br><span style="color:#000;font-family:monospace;font-weight:bold;">${ec}</span></td>
+      <td style="padding:3px 4px;width:20%;border:1px solid #000;"><span style="color:#555;font-size:8px;">LECT.THÉO.</span><br><span style="color:#000;font-family:monospace;">${lt}</span></td>
+    </tr>`;
+  };
+
+  const body=`
+  <h1>FICHE CONTRÔLE VOUSSOIR</h1><h2>DEVELOPED BY ATIK HAMOUCHE</h2>
+  <div class="id-box">${cb}</div>
+  <table>
+    ${sec('IDENTIFICATION')}
+    <tr>
+      <td style="padding:3px 6px;width:50%;border:1px solid #000;"><span style="color:#555;font-size:8px;">VIADUC</span><br><span style="color:#000;font-family:monospace;">${d.viaduc}</span></td>
+      <td style="padding:3px 6px;border:1px solid #000;"><span style="color:#555;font-size:8px;">PL</span><br><span style="color:#000;font-family:monospace;">${d.pl}</span></td>
+    </tr>
+    <tr>
+      <td style="padding:3px 6px;border:1px solid #000;"><span style="color:#555;font-size:8px;">CÔTE</span><br><span style="color:#000;font-family:monospace;">${d.cote}</span></td>
+      <td style="padding:3px 6px;border:1px solid #000;"><span style="color:#555;font-size:8px;">N° VOUSSOIR</span><br><span style="color:#000;font-family:monospace;">${nvSign}</span></td>
+    </tr>
+    ${row('DATE',d.date)}
+  </table>
+  <table>
+    ${sec('DISTANCES MESURÉES',4)}
+    ${dRow("AA'",d.lv_FLA,d.AA,g('diff_AA'))}
+    ${dRow("CC'",d.lv_FRC,d.CC,g('diff_CC'))}
+    ${dRow("AB'",d.lv_RLD,d.AB,g('diff_AB'))}
+    ${dRow("CB'",d.lv_RRF,d.CB,g('diff_CB'))}
+  </table>
+  <table>
+    ${sec('ÉLÉVATIONS MESURÉES',6)}
+    ${eRow("A'",d.elv_Ap,'—',    g('ediff_Ap'),g('ecalc_Ap'))}
+    ${eRow("C'",d.elv_Cp,'—',    g('ediff_Cp'),g('ecalc_Cp'))}
+    ${eRow('A', d.elv_A, d.Aval, g('ediff_A'), g('ecalc_A'))}
+    ${eRow('C', d.elv_C, d.Cval, g('ediff_C'), g('ecalc_C'))}
+    ${eRow('D', d.elv_D, d.Dval, g('ediff_D'), g('ecalc_D'))}
+    ${eRow('F', d.elv_F, d.Fval, g('ediff_F'), g('ecalc_F'))}
+  </table>
+  <table>
+    ${sec('TWIST')}
+    ${row('TWIST / THÉORIQUE',g('wetDev'))}
+    ${row('TWIST / CALCULÉ',  g('mcDev'))}
+  </table>
+  <div class="footer">Généré le ${new Date().toLocaleString('fr-DZ')}</div>`;
+
+  const css=`
+    @page{size:A4 portrait;margin:5mm;}
+    @media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;} *{page-break-inside:avoid;}}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    html,body{width:100%;background:#fff;color:#000;font-family:Arial,sans-serif;font-size:11px;}
+    h1{text-align:center;color:#000;font-size:16px;margin-bottom:1px;}
+    h2{text-align:center;color:#000;font-size:10px;margin-bottom:3px;}
+    table{width:80%;border-collapse:collapse;margin-bottom:2px;margin-left:auto;margin-right:auto;}
+    td{border:1px solid #000;vertical-align:top;color:#000;padding:2px 5px;font-size:10px;line-height:1.3;}
+    .id-box{background:#f0f0f0;border:1px solid #000;color:#000;font-family:monospace;text-align:center;padding:3px;margin:2px 0;font-size:11px;font-weight:bold;}
+    .footer{text-align:center;color:#555;font-size:7px;margin-top:2px;}`;
+
+  // Remove old overlay if exists
+  const old=document.getElementById('pdfOverlay');if(old)old.remove();
+
+  const ov=document.createElement('div');
+  ov.id='pdfOverlay';
+  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:#0A0A0A;display:flex;flex-direction:column;';
+
+  // Toolbar
+  const tb=document.createElement('div');
+  tb.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#000;flex-shrink:0;gap:8px;';
+  tb.innerHTML=`
+    <span style="color:#42A5F5;font-family:monospace;font-size:.7rem;flex:1;word-break:break-all;">${fname}</span>
+    <button id="pdfPrintBtn" style="background:#1E88E5;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:.82rem;font-weight:700;cursor:pointer;flex-shrink:0;">🖨️ IMPRIMER PDF</button>
+    <button onclick="document.getElementById('pdfOverlay').remove();" style="background:#C62828;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:.82rem;font-weight:700;cursor:pointer;flex-shrink:0;">✕</button>`;
+  ov.appendChild(tb);
+
+  // iframe with PDF content
+  const iframe=document.createElement('iframe');
+  iframe.style.cssText='flex:1;border:none;width:100%;';
+  ov.appendChild(iframe);
+  document.body.appendChild(ov);
+
+  // Write content into iframe
+  const doc=iframe.contentDocument||iframe.contentWindow.document;
+  doc.open();
+  doc.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${css}</style></head><body>${body}</body></html>`);
+  doc.close();
+
+  // Print button - direct A4 print
+  document.getElementById('pdfPrintBtn').onclick=()=>{
+    try{ iframe.contentWindow.focus(); iframe.contentWindow.print(); }
+    catch(e){ window.print(); }
+  };
+}
+
+
+
+// ── Init ──
+(function(){
+  var bg=$('btnGet');  if(bg)  bg.addEventListener('click',function(){ showGetData(); });
+  var bs=$('btnSave'); if(bs)  bs.addEventListener('click',function(){ saveData(); });
+  var bt=$('btnTxt');  if(bt)  bt.addEventListener('click',function(){ saveTXT(); });
+
+})();
+
+</script>
+</body>
+</html>
